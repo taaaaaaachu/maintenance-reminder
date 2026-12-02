@@ -1,5 +1,8 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import * as api from "../api/client.js";
 
 const QUERY_KEY = ["agentConnections"];
@@ -28,81 +31,76 @@ export function AgentConnectionsCard() {
   const error = connectionsQuery.error ?? issueMutation.error ?? revokeMutation.error;
 
   return (
-    <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
-      <h3 className="text-base font-semibold text-slate-900">AIエージェントの接続(MCP)</h3>
-      <p className="mt-2 text-sm text-slate-600">
-        AIエージェントに、この世帯のアイテムの閲覧・作成・編集・完了・スヌーズと通知履歴の閲覧を任せられます。
-        MCPサーバーのURLは <code className="break-all">{mcpUrl}</code> です。OAuthに対応したエージェントはURLを登録するだけで接続でき、
-        対応していないエージェントには下でトークンを発行して渡します。
-      </p>
+    <Card>
+      <CardHeader>
+        <CardTitle>AIエージェントの接続(MCP)</CardTitle>
+        <CardDescription>
+          AIエージェントに、この世帯のアイテムの閲覧・作成・編集・完了・スヌーズと通知履歴の閲覧を任せられます。
+          MCPサーバーのURLは <code className="break-all text-foreground">{mcpUrl}</code> です。OAuthに対応したエージェントはURLを登録するだけで接続でき、
+          対応していないエージェントには下でトークンを発行して渡します。
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-3">
+        {error && <p className="text-destructive">エラー: {error.message}</p>}
 
-      {error && <p className="mt-2 text-sm text-red-600">エラー: {error.message}</p>}
-
-      <form
-        className="mt-3 flex gap-2"
-        onSubmit={(e) => {
-          e.preventDefault();
-          issueMutation.mutate(name);
-        }}
-      >
-        <input
-          type="text"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          placeholder="エージェントの名前"
-          maxLength={50}
-          aria-label="エージェントの名前"
-          className="min-w-0 flex-1 rounded-md border border-slate-300 px-3 py-1.5 text-sm"
-        />
-        <button
-          type="submit"
-          disabled={issueMutation.isPending || name.trim() === ""}
-          className="rounded-md bg-slate-100 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-200 disabled:opacity-50"
+        <form
+          className="flex gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            issueMutation.mutate(name);
+          }}
         >
-          トークンを発行
-        </button>
-      </form>
-
-      {issuedToken && (
-        <label className="mt-3 block text-sm">
-          <span className="text-slate-600">発行したトークン(この画面を離れると二度と表示されません)</span>
-          <input
+          <Input
             type="text"
-            readOnly
-            value={issuedToken}
-            onFocus={(e) => e.target.select()}
-            className="mt-1 w-full rounded-md border border-amber-300 bg-amber-50 px-3 py-1.5 font-mono text-sm"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="エージェントの名前"
+            maxLength={50}
+            aria-label="エージェントの名前"
+            className="flex-1"
           />
-        </label>
-      )}
+          <Button type="submit" variant="outline" disabled={issueMutation.isPending || name.trim() === ""}>
+            トークンを発行
+          </Button>
+        </form>
 
-      {connectionsQuery.isLoading ? (
-        <p className="mt-3 text-sm text-slate-500">読み込み中...</p>
-      ) : (
-        <ul className="mt-3 divide-y divide-slate-100">
-          {(connectionsQuery.data ?? []).length === 0 && <li className="py-2 text-sm text-slate-500">接続はありません</li>}
-          {(connectionsQuery.data ?? []).map((c) => (
-            <li key={c.id} className="flex items-center justify-between gap-2 py-2">
-              <div className="min-w-0 text-sm">
-                <p className="font-medium text-slate-900">{c.name}</p>
-                <p className="break-all text-xs text-slate-500">
-                  {c.origin} ・ {c.issuerEmail} ・ 最終使用 {new Date(c.lastUsedAt).toLocaleString("ja-JP")}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  if (confirm(`「${c.name}」の接続を取り消しますか?`)) revokeMutation.mutate(c.id);
-                }}
-                disabled={revokeMutation.isPending}
-                className="shrink-0 rounded-md px-2 py-1 text-sm text-red-600 hover:bg-red-50 disabled:opacity-50"
-              >
-                取り消す
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
+        {issuedToken && (
+          <label className="grid gap-1.5">
+            <span className="text-amber-700 dark:text-amber-500">
+              発行したトークン(この画面を離れると二度と表示されません)
+            </span>
+            <Input type="text" readOnly value={issuedToken} onFocus={(e) => e.target.select()} className="font-mono" />
+          </label>
+        )}
+
+        {connectionsQuery.isLoading ? (
+          <p className="text-muted-foreground">読み込み中...</p>
+        ) : (
+          <ul className="flex flex-col divide-y">
+            {(connectionsQuery.data ?? []).length === 0 && <li className="py-2 text-muted-foreground">接続はありません</li>}
+            {(connectionsQuery.data ?? []).map((c) => (
+              <li key={c.id} className="flex items-center justify-between gap-2 py-2">
+                <div className="min-w-0">
+                  <p className="font-medium">{c.name}</p>
+                  <p className="break-all text-xs text-muted-foreground">
+                    {c.origin} ・ {c.issuerEmail} ・ 最終使用 {new Date(c.lastUsedAt).toLocaleString("ja-JP")}
+                  </p>
+                </div>
+                <Button
+                  variant="destructive"
+                  size="sm"
+                  onClick={() => {
+                    if (confirm(`「${c.name}」の接続を取り消しますか?`)) revokeMutation.mutate(c.id);
+                  }}
+                  disabled={revokeMutation.isPending}
+                >
+                  取り消す
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </CardContent>
+    </Card>
   );
 }
