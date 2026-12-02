@@ -24,8 +24,8 @@ describe("daysUntil", () => {
 });
 
 describe("dueBadgeClass", () => {
-  it("marks overdue (negative days) as red", () => {
-    expect(dueBadgeClass(-1)).toContain("red");
+  it("marks overdue (negative days) as destructive", () => {
+    expect(dueBadgeClass(-1)).toContain("destructive");
   });
 
   it("marks due within 3 days as amber", () => {
@@ -33,8 +33,8 @@ describe("dueBadgeClass", () => {
     expect(dueBadgeClass(3)).toContain("amber");
   });
 
-  it("marks due further out as neutral slate", () => {
-    expect(dueBadgeClass(4)).toContain("slate");
+  it("marks due further out as neutral secondary", () => {
+    expect(dueBadgeClass(4)).toContain("secondary");
   });
 });
 

@@ -1,4 +1,9 @@
 import type { Item } from "@maintenance-reminder/shared";
+import { AlarmClock } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
 import { CompleteButton } from "./CompleteButton.js";
 import { SnoozeButton } from "./SnoozeButton.js";
 import { daysUntil, dueBadgeClass, dueLabel } from "./dueStatus.js";
@@ -20,53 +25,44 @@ export function ItemCard({ item, onComplete, onSnooze, onEdit, onDelete, isMutat
   const days = daysUntil(item.nextDueAt);
 
   return (
-    <div
-      className={`rounded-lg border bg-white p-4 shadow-sm ${
-        isHighlighted ? "border-amber-400 ring-2 ring-amber-300" : "border-slate-200"
-      }`}
-    >
-      <div className="flex items-start justify-between gap-2">
-        <div>
-          <h3 className="text-base font-semibold text-slate-900">{item.name}</h3>
-          {item.category && <p className="text-sm text-slate-500">{item.category}</p>}
-          {item.recentSnoozeCount >= FREQUENT_SNOOZE_THRESHOLD && (
-            <span className="mt-1 inline-block rounded-full bg-orange-100 px-2 py-0.5 text-xs font-medium text-orange-700">
-              ⏰ 先延ばし中(直近30日で{item.recentSnoozeCount}回スヌーズ)
-            </span>
-          )}
+    <Card className={cn(isHighlighted && "ring-2 ring-amber-400")}>
+      <CardHeader>
+        <CardTitle>{item.name}</CardTitle>
+        {item.category && <CardDescription>{item.category}</CardDescription>}
+        <CardAction>
+          <Badge className={dueBadgeClass(days)}>
+            {dueLabel(days)}({item.nextDueAt})
+          </Badge>
+        </CardAction>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-3">
+        {item.recentSnoozeCount >= FREQUENT_SNOOZE_THRESHOLD && (
+          <Badge variant="outline" className="border-amber-600/50 text-amber-700 dark:text-amber-500">
+            <AlarmClock />
+            先延ばし中(直近30日で{item.recentSnoozeCount}回スヌーズ)
+          </Badge>
+        )}
+
+        {item.memo && <p>{item.memo}</p>}
+
+        <p className="text-xs text-muted-foreground">
+          お手入れ間隔: {item.intervalDays}日 / 前回: {item.lastDoneAt ?? "記録なし"} / 通知: {item.notifyTime}
+          {item.notifyDaysBefore > 0 && `(${item.notifyDaysBefore}日前から)`}
+        </p>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <CompleteButton onClick={onComplete} disabled={isMutating} />
+          <SnoozeButton onClick={onSnooze} disabled={isMutating} />
+          <Button variant="ghost" onClick={onEdit}>
+            編集
+          </Button>
+          <Button variant="destructive" onClick={onDelete}>
+            削除
+          </Button>
         </div>
-        <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-medium ${dueBadgeClass(days)}`}>
-          {dueLabel(days)}({item.nextDueAt})
-        </span>
-      </div>
 
-      {item.memo && <p className="mt-2 text-sm text-slate-600">{item.memo}</p>}
-
-      <p className="mt-2 text-xs text-slate-400">
-        お手入れ間隔: {item.intervalDays}日 / 前回: {item.lastDoneAt ?? "記録なし"} / 通知: {item.notifyTime}
-        {item.notifyDaysBefore > 0 && `(${item.notifyDaysBefore}日前から)`}
-      </p>
-
-      <div className="mt-3 flex flex-wrap items-center gap-2">
-        <CompleteButton onClick={onComplete} disabled={isMutating} />
-        <SnoozeButton onClick={onSnooze} disabled={isMutating} />
-        <button
-          type="button"
-          onClick={onEdit}
-          className="rounded-md px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-100"
-        >
-          編集
-        </button>
-        <button
-          type="button"
-          onClick={onDelete}
-          className="rounded-md px-3 py-1.5 text-sm font-medium text-red-600 hover:bg-red-50"
-        >
-          削除
-        </button>
-      </div>
-
-      <ItemHistorySection itemId={item.id} />
-    </div>
+        <ItemHistorySection itemId={item.id} />
+      </CardContent>
+    </Card>
   );
 }

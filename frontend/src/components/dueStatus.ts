@@ -6,9 +6,9 @@ export function daysUntil(dateString: string): number {
 }
 
 export function dueBadgeClass(days: number): string {
-  if (days < 0) return "bg-red-100 text-red-800";
-  if (days <= 3) return "bg-amber-100 text-amber-800";
-  return "bg-slate-100 text-slate-600";
+  if (days < 0) return "bg-destructive/10 text-destructive";
+  if (days <= 3) return "bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-400";
+  return "bg-secondary text-secondary-foreground";
 }
 
 export function dueLabel(days: number): string {
