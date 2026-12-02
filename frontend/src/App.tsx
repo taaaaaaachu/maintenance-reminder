@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { Button } from "@/components/ui/button";
 import { getMe } from "./api/client.js";
 import { ItemListPage } from "./pages/ItemListPage.js";
 import { SettingsPage } from "./pages/SettingsPage.js";
@@ -7,11 +8,11 @@ import { NotificationLogPage } from "./pages/NotificationLogPage.js";
 
 type Tab = "items" | "settings" | "log";
 
-function tabButtonClass(active: boolean): string {
-  return `rounded-md px-3 py-1.5 text-sm font-medium ${
-    active ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100"
-  }`;
-}
+const TABS: { id: Tab; label: string }[] = [
+  { id: "items", label: "アイテム" },
+  { id: "settings", label: "通知設定" },
+  { id: "log", label: "通知履歴" },
+];
 
 function highlightItemIdsFromUrl(): string[] {
   const params = new URLSearchParams(window.location.search);
@@ -27,28 +28,29 @@ export function App() {
   const meQuery = useQuery({ queryKey: ["me"], queryFn: getMe });
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <header className="border-b border-slate-200 bg-white px-4 py-3">
+    <div className="min-h-screen">
+      <header className="border-b px-4 py-3">
         <div className="mx-auto flex max-w-2xl flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <h1 className="text-xl font-bold text-slate-900">お手入れリマインダー</h1>
-          <nav className="flex flex-wrap items-center gap-2">
-            <button type="button" onClick={() => setTab("items")} className={tabButtonClass(tab === "items")}>
-              アイテム
-            </button>
-            <button type="button" onClick={() => setTab("settings")} className={tabButtonClass(tab === "settings")}>
-              通知設定
-            </button>
-            <button type="button" onClick={() => setTab("log")} className={tabButtonClass(tab === "log")}>
-              通知履歴
-            </button>
+          <h1 className="text-xl font-semibold">お手入れリマインダー</h1>
+          <nav className="flex flex-wrap items-center gap-1">
+            {TABS.map((t) => (
+              <Button
+                key={t.id}
+                variant={tab === t.id ? "default" : "ghost"}
+                aria-pressed={tab === t.id}
+                onClick={() => setTab(t.id)}
+              >
+                {t.label}
+              </Button>
+            ))}
             {meQuery.data?.isAdmin && (
-              <a href="/admin" className="rounded-md px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-100">
-                管理画面
-              </a>
+              <Button variant="ghost" className="text-muted-foreground" asChild>
+                <a href="/admin">管理画面</a>
+              </Button>
             )}
-            <a href="/cdn-cgi/access/logout" className="rounded-md px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-100">
-              ログアウト
-            </a>
+            <Button variant="ghost" className="text-muted-foreground" asChild>
+              <a href="/cdn-cgi/access/logout">ログアウト</a>
+            </Button>
           </nav>
         </div>
       </header>
