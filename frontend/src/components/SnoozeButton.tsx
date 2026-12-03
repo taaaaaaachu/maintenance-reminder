@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { DEFAULT_SNOOZE_DAYS } from "@maintenance-reminder/shared";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 interface SnoozeButtonProps {
   onClick: (days?: number) => void;
@@ -15,7 +17,7 @@ export function SnoozeButton({ onClick, disabled }: SnoozeButtonProps) {
 
   return (
     <div className="flex items-center gap-1">
-      <input
+      <Input
         type="number"
         min={1}
         value={days}
@@ -23,16 +25,11 @@ export function SnoozeButton({ onClick, disabled }: SnoozeButtonProps) {
         placeholder={String(DEFAULT_SNOOZE_DAYS)}
         disabled={disabled}
         aria-label="延長日数"
-        className="w-14 rounded-md border border-slate-300 px-2 py-1.5 text-sm"
+        className="w-16"
       />
-      <button
-        type="button"
-        onClick={handleClick}
-        disabled={disabled}
-        className="rounded-md bg-amber-100 px-3 py-1.5 text-sm font-medium text-amber-800 hover:bg-amber-200 disabled:opacity-50"
-      >
+      <Button variant="outline" onClick={handleClick} disabled={disabled}>
         もうちょっといける
-      </button>
+      </Button>
     </div>
   );
 }

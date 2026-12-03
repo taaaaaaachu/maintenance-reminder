@@ -306,7 +306,7 @@ describe("ItemListPage", () => {
       expect(screen.getByText("洗濯機のフィルター掃除")).toBeInTheDocument();
     });
 
-    const highlightedCards = document.querySelectorAll(".border-amber-400");
+    const highlightedCards = document.querySelectorAll(".ring-amber-400");
     expect(highlightedCards).toHaveLength(2);
   });
 

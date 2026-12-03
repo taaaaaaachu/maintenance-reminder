@@ -1,5 +1,11 @@
-import { useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent } from "react";
 import type { CreateItemInput, Item, UpdateItemInput } from "@maintenance-reminder/shared";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Textarea } from "@/components/ui/textarea";
 import { TIME_OPTIONS } from "../lib/timeOptions.js";
 
 interface ItemFormPageProps {
@@ -19,6 +25,7 @@ export function ItemFormPage({
   onCancel,
   isSubmitting,
 }: ItemFormPageProps) {
+  const id = useId();
   const [name, setName] = useState(initialItem?.name ?? "");
   const [category, setCategory] = useState(initialItem?.category ?? "");
   const [intervalDays, setIntervalDays] = useState(initialItem?.intervalDays ?? 30);
@@ -52,120 +59,106 @@ export function ItemFormPage({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
-      <h3 className="text-base font-semibold text-slate-900">{initialItem ? "アイテムを編集" : "アイテムを追加"}</h3>
+    <Card>
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <CardHeader>
+          <CardTitle>{initialItem ? "アイテムを編集" : "アイテムを追加"}</CardTitle>
+        </CardHeader>
 
-      <div className="mt-3 space-y-3">
-        <label className="block text-sm">
-          <span className="text-slate-600">名前</span>
-          <input
-            type="text"
-            required
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm"
-            placeholder="例: ロボット掃除機のダストボックス清掃"
-          />
-        </label>
+        <CardContent className="flex flex-col gap-3">
+          <div className="grid gap-1.5">
+            <Label htmlFor={`${id}-name`}>名前</Label>
+            <Input
+              id={`${id}-name`}
+              type="text"
+              required
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="例: ロボット掃除機のダストボックス清掃"
+            />
+          </div>
 
-        <label className="block text-sm">
-          <span className="text-slate-600">カテゴリ(任意)</span>
-          <input
-            type="text"
-            list="category-options"
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-            className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm"
-            placeholder="例: 掃除機"
-          />
-          <datalist id="category-options">
-            {categories.map((c) => (
-              <option key={c} value={c} />
-            ))}
-          </datalist>
-        </label>
+          <div className="grid gap-1.5">
+            <Label htmlFor={`${id}-category`}>カテゴリ(任意)</Label>
+            <Input
+              id={`${id}-category`}
+              type="text"
+              list="category-options"
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              placeholder="例: 掃除機"
+            />
+            <datalist id="category-options">
+              {categories.map((c) => (
+                <option key={c} value={c} />
+              ))}
+            </datalist>
+          </div>
 
-        <label className="block text-sm">
-          <span className="text-slate-600">お手入れ間隔(日数)</span>
-          <input
-            type="number"
-            required
-            min={1}
-            value={intervalDays}
-            onChange={(e) => setIntervalDays(Number(e.target.value))}
-            className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm"
-          />
-        </label>
+          <div className="grid gap-1.5">
+            <Label htmlFor={`${id}-interval`}>お手入れ間隔(日数)</Label>
+            <Input
+              id={`${id}-interval`}
+              type="number"
+              required
+              min={1}
+              value={intervalDays}
+              onChange={(e) => setIntervalDays(Number(e.target.value))}
+            />
+          </div>
 
-        <div>
-          <label className="block text-sm">
-            <span className="text-slate-600">何日前から通知するか</span>
-            <input
+          <div className="grid gap-1.5">
+            <Label htmlFor={`${id}-before`}>何日前から通知するか</Label>
+            <Input
+              id={`${id}-before`}
               type="number"
               required
               min={0}
               value={notifyDaysBefore}
               onChange={(e) => setNotifyDaysBefore(Number(e.target.value))}
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm"
             />
-          </label>
-          <span className="mt-1 block text-xs text-slate-400">0なら予定日当日から通知します</span>
-        </div>
+            <small className="text-xs text-muted-foreground">0なら予定日当日から通知します</small>
+          </div>
 
-        <label className="block text-sm">
-          <span className="text-slate-600">通知時刻</span>
-          <select
-            value={notifyTime}
-            onChange={(e) => setNotifyTime(e.target.value)}
-            className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm"
-          >
-            {TIME_OPTIONS.map((time) => (
-              <option key={time} value={time}>
-                {time}
-              </option>
-            ))}
-          </select>
-        </label>
+          <div className="grid gap-1.5">
+            <Label htmlFor={`${id}-time`}>通知時刻</Label>
+            <NativeSelect id={`${id}-time`} value={notifyTime} onChange={(e) => setNotifyTime(e.target.value)}>
+              {TIME_OPTIONS.map((time) => (
+                <NativeSelectOption key={time} value={time}>
+                  {time}
+                </NativeSelectOption>
+              ))}
+            </NativeSelect>
+          </div>
 
-        <label className="block text-sm">
-          <span className="text-slate-600">メモ(任意)</span>
-          <textarea
-            value={memo}
-            onChange={(e) => setMemo(e.target.value)}
-            className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm"
-            rows={2}
-          />
-        </label>
+          <div className="grid gap-1.5">
+            <Label htmlFor={`${id}-memo`}>メモ(任意)</Label>
+            <Textarea id={`${id}-memo`} value={memo} onChange={(e) => setMemo(e.target.value)} rows={2} />
+          </div>
 
-        {!initialItem && (
-          <label className="block text-sm">
-            <span className="text-slate-600">前回お手入れ日(任意、未入力なら作成日)</span>
-            <input
-              type="date"
-              value={lastDoneAt}
-              onChange={(e) => setLastDoneAt(e.target.value)}
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm"
-            />
-          </label>
-        )}
-      </div>
+          {!initialItem && (
+            <div className="grid gap-1.5">
+              <Label htmlFor={`${id}-last-done`}>前回お手入れ日(任意、未入力なら作成日)</Label>
+              <Input
+                id={`${id}-last-done`}
+                type="date"
+                value={lastDoneAt}
+                onChange={(e) => setLastDoneAt(e.target.value)}
+                className="appearance-none [&::-webkit-date-and-time-value]:text-left"
+              />
+            </div>
+          )}
+        </CardContent>
 
-      <div className="mt-4 flex gap-2">
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className="rounded-md bg-slate-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-slate-700 disabled:opacity-50"
-        >
-          {initialItem ? "更新する" : "追加する"}
-        </button>
-        <button
-          type="button"
-          onClick={onCancel}
-          className="rounded-md px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-100"
-        >
-          キャンセル
-        </button>
-      </div>
-    </form>
+        <CardFooter className="gap-2">
+          <Button type="submit" disabled={isSubmitting}>
+            {initialItem ? "更新する" : "追加する"}
+          </Button>
+          <Button type="button" variant="ghost" onClick={onCancel}>
+            キャンセル
+          </Button>
+        </CardFooter>
+      </form>
+    </Card>
   );
 }

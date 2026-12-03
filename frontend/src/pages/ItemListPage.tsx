@@ -1,6 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { CreateItemInput, Item, UpdateItemInput } from "@maintenance-reminder/shared";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import * as api from "../api/client.js";
 import { ItemCard } from "../components/ItemCard.js";
 import { daysUntil } from "../components/dueStatus.js";
@@ -75,58 +79,51 @@ export function ItemListPage({ highlightItemIds = [] }: ItemListPageProps) {
     onSuccess: invalidate,
   });
 
-  if (itemsQuery.isLoading) return <p className="text-slate-500">読み込み中...</p>;
-  if (itemsQuery.isError) return <p className="text-red-600">読み込みに失敗しました: {String(itemsQuery.error)}</p>;
+  if (itemsQuery.isLoading) return <p className="text-muted-foreground">読み込み中...</p>;
+  if (itemsQuery.isError) return <p className="text-destructive">読み込みに失敗しました: {String(itemsQuery.error)}</p>;
 
   const filteredItems = items
     .filter((item) => !categoryFilter || item.category === categoryFilter)
     .filter((item) => !overdueOnly || daysUntil(item.nextDueAt) < 0);
 
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-bold text-slate-900">お手入れアイテム一覧</h2>
-        {!isAdding && (
-          <button
-            type="button"
-            onClick={() => setIsAdding(true)}
-            className="rounded-md bg-slate-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-slate-700"
-          >
-            + アイテムを追加
-          </button>
-        )}
+        <h2 className="text-lg font-semibold">お手入れアイテム一覧</h2>
+        {!isAdding && <Button onClick={() => setIsAdding(true)}>+ アイテムを追加</Button>}
       </div>
 
       {items.length > 0 && (
         <div className="flex flex-wrap items-center gap-4">
           {categories.length > 0 && (
             <div className="flex items-center gap-2">
-              <label htmlFor="category-filter" className="text-sm text-slate-600">
+              <Label htmlFor="category-filter" className="font-normal text-muted-foreground">
                 ジャンルで絞り込み
-              </label>
-              <select
+              </Label>
+              <NativeSelect
                 id="category-filter"
                 value={categoryFilter}
                 onChange={(e) => setCategoryFilter(e.target.value)}
-                className="rounded-md border border-slate-300 px-2 py-1 text-sm"
               >
-                <option value="">すべて</option>
+                <NativeSelectOption value="">すべて</NativeSelectOption>
                 {categories.map((c) => (
-                  <option key={c} value={c}>
+                  <NativeSelectOption key={c} value={c}>
                     {c}
-                  </option>
+                  </NativeSelectOption>
                 ))}
-              </select>
+              </NativeSelect>
             </div>
           )}
-          <label className="flex items-center gap-2 text-sm text-slate-600">
-            <input
-              type="checkbox"
+          <div className="flex items-center gap-2">
+            <Checkbox
+              id="overdue-only"
               checked={overdueOnly}
-              onChange={(e) => setOverdueOnly(e.target.checked)}
+              onCheckedChange={(checked) => setOverdueOnly(checked === true)}
             />
-            期限切れのみ表示
-          </label>
+            <Label htmlFor="overdue-only" className="font-normal text-muted-foreground">
+              期限切れのみ表示
+            </Label>
+          </div>
         </div>
       )}
 
@@ -141,14 +138,14 @@ export function ItemListPage({ highlightItemIds = [] }: ItemListPageProps) {
       )}
 
       {items.length === 0 && !isAdding && (
-        <p className="text-sm text-slate-500">まだアイテムが登録されていません。「+ アイテムを追加」から登録してください。</p>
+        <p className="text-sm text-muted-foreground">まだアイテムが登録されていません。「+ アイテムを追加」から登録してください。</p>
       )}
 
       {items.length > 0 && filteredItems.length === 0 && (
-        <p className="text-sm text-slate-500">該当するアイテムがありません。</p>
+        <p className="text-sm text-muted-foreground">該当するアイテムがありません。</p>
       )}
 
-      <div className="space-y-3">
+      <div className="flex flex-col gap-3">
         {filteredItems.map((item) => (
           <div key={item.id} id={`item-${item.id}`}>
             {editingItem?.id === item.id ? (

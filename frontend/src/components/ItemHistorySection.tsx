@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { ItemHistoryEntry } from "@maintenance-reminder/shared";
+import { Button } from "@/components/ui/button";
 import * as api from "../api/client.js";
 
 function daysBetween(fromDateString: string, toDateString: string): number {
@@ -52,26 +53,22 @@ export function ItemHistorySection({ itemId }: ItemHistorySectionProps) {
   });
 
   return (
-    <div className="mt-2">
-      <button
-        type="button"
-        onClick={() => setExpanded((prev) => !prev)}
-        className="text-xs font-medium text-slate-500 hover:text-slate-700"
-      >
+    <div>
+      <Button variant="link" size="xs" className="px-0 text-muted-foreground" onClick={() => setExpanded((prev) => !prev)}>
         {expanded ? "履歴を閉じる" : "履歴を見る"}
-      </button>
+      </Button>
 
       {expanded && (
-        <div className="mt-2 rounded-md bg-slate-50 p-3 text-xs text-slate-600">
+        <div className="mt-1 rounded-lg bg-muted p-3 text-xs text-muted-foreground">
           {historyQuery.isLoading && <p>読み込み中...</p>}
-          {historyQuery.isError && <p className="text-red-600">読み込みに失敗しました</p>}
+          {historyQuery.isError && <p className="text-destructive">読み込みに失敗しました</p>}
           {historyQuery.data && historyQuery.data.length === 0 && <p>まだ履歴がありません。</p>}
           {historyQuery.data && historyQuery.data.length > 0 && (
             <>
               {(() => {
                 const { avgInterval, avgDelay } = computeStats(historyQuery.data);
                 return (
-                  <p className="mb-2 text-slate-500">
+                  <p className="mb-2">
                     {avgInterval !== null && <>実績の平均間隔: 約{avgInterval.toFixed(1)}日 / </>}
                     {avgDelay !== null && (
                       <>
@@ -81,9 +78,11 @@ export function ItemHistorySection({ itemId }: ItemHistorySectionProps) {
                   </p>
                 );
               })()}
-              <ul className="space-y-1">
+              <ul className="flex flex-col gap-1">
                 {historyQuery.data.map((entry) => (
-                  <li key={entry.id}>{eventLabel(entry)}</li>
+                  <li key={entry.id} className="text-foreground">
+                    {eventLabel(entry)}
+                  </li>
                 ))}
               </ul>
             </>
